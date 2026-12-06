@@ -1,0 +1,11 @@
+{
+  "name": "opencode-delegate",
+  "private": true,
+  "type": "module",
+  "description": "Claude Code plugin that delegates work to OpenCode (DeepSeek V4.1 Flash on the Go subscription).",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test \"plugins/opencode-delegate/test/*.test.mjs\""
+  }
+}

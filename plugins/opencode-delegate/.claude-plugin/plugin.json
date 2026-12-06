@@ -1,0 +1,96 @@
+{
+  "name": "opencode-delegate",
+  "description": "Lets Claude Code hand build, explore and review tasks to OpenCode: DeepSeek V4.1 Flash 1017 from the OpenCode Go subscription (or its free twin), never a third-party API provider. Effort control, critical mode with independent review.",
+  "license": "MIT",
+  "keywords": ["opencode", "deepseek", "delegate", "subagent", "mcp"],
+  "userConfig": {
+    "model": {
+      "type": "string",
+      "title": "Model (exact revision)",
+      "description": "Canonical id of the model revision to use. The plugin finds it in your OpenCode Go subscription, then among the free models. To switch to a newer model, change this value (see list_models). Default: deepseek/deepseek-v4.1-flash-1017",
+      "default": "deepseek/deepseek-v4.1-flash-1017"
+    },
+    "build_effort": {
+      "type": "string",
+      "title": "Effort for build tasks",
+      "description": "Reasoning effort for normal implementation tasks. Claude raises it to max for hard problems.",
+      "options": ["low", "medium", "high", "xhigh", "max"],
+      "default": "high"
+    },
+    "explore_effort": {
+      "type": "string",
+      "title": "Effort for explore tasks",
+      "description": "Reasoning effort for read-only investigations.",
+      "options": ["low", "medium", "high", "xhigh", "max"],
+      "default": "low"
+    },
+    "verify_effort": {
+      "type": "string",
+      "title": "Effort for independent review",
+      "description": "Reasoning effort of the reviewer that checks the result in a fresh session.",
+      "options": ["low", "medium", "high", "xhigh", "max"],
+      "default": "high"
+    },
+    "critical_build_effort": {
+      "type": "string",
+      "title": "Effort for critical builds",
+      "description": "Effort used for the build step when Claude marks a task as critical (security, keys, routing, user data, money). An independent review always follows.",
+      "options": ["low", "medium", "high", "xhigh", "max"],
+      "default": "max"
+    },
+    "verify_model": {
+      "type": "string",
+      "title": "Reviewer model (optional)",
+      "description": "Model for the independent review, same formats as Model. Empty = same model. A different Go model makes the two opinions less correlated.",
+      "default": ""
+    },
+    "fallback_to_free": {
+      "type": "boolean",
+      "title": "Fall back to the free model on Go limit",
+      "description": "When the Go usage limit is hit, retry once on the free model of the same revision.",
+      "default": true
+    },
+    "allow_training_models": {
+      "type": "boolean",
+      "title": "Allow models that train on requests",
+      "description": "Off by default: models whose provider may train on your prompts and code are never used.",
+      "default": false
+    },
+    "max_minutes": {
+      "type": "number",
+      "title": "Time limit per run (minutes)",
+      "description": "A run is stopped after this many minutes and a partial report is returned.",
+      "default": 30,
+      "min": 1,
+      "max": 240
+    },
+    "max_parallel": {
+      "type": "number",
+      "title": "Parallel runs",
+      "description": "How many executors may run at the same time; the rest wait in a queue.",
+      "default": 3,
+      "min": 1,
+      "max": 8
+    }
+  },
+  "mcpServers": {
+    "opencode-delegate": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/index.mjs"],
+      "env": {
+        "OCD_MODEL": "${user_config.model}",
+        "OCD_BUILD_EFFORT": "${user_config.build_effort}",
+        "OCD_EXPLORE_EFFORT": "${user_config.explore_effort}",
+        "OCD_VERIFY_EFFORT": "${user_config.verify_effort}",
+        "OCD_CRITICAL_BUILD_EFFORT": "${user_config.critical_build_effort}",
+        "OCD_VERIFY_MODEL": "${user_config.verify_model}",
+        "OCD_FALLBACK_TO_FREE": "${user_config.fallback_to_free}",
+        "OCD_ALLOW_TRAINING_MODELS": "${user_config.allow_training_models}",
+        "OCD_MAX_MINUTES": "${user_config.max_minutes}",
+        "OCD_MAX_PARALLEL": "${user_config.max_parallel}",
+        "OCD_DATA_DIR": "${CLAUDE_PLUGIN_DATA}",
+        "OCD_PROJECT_DIR": "${CLAUDE_PROJECT_DIR}"
+      }
+    }
+  }
+}

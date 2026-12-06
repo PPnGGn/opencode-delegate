@@ -1,0 +1,18 @@
+{
+  "name": "opencode-delegate",
+  "owner": {
+    "name": "opencode-delegate"
+  },
+  "metadata": {
+    "description": "Delegate Claude Code subagent work to OpenCode (DeepSeek V4.1 Flash on the Go subscription)."
+  },
+  "plugins": [
+    {
+      "name": "opencode-delegate",
+      "source": "./plugins/opencode-delegate",
+      "description": "Hand build, explore and review tasks to OpenCode: DeepSeek V4.1 Flash 1017 from the Go subscription or its free twin, never a third-party API provider. Effort control and an independent review for critical changes.",
+      "category": "development",
+      "keywords": ["opencode", "deepseek", "delegate", "subagent"]
+    }
+  ]
+}
