@@ -2,7 +2,9 @@
 
 A Claude Code plugin that lets Claude hand work to [OpenCode](https://opencode.ai) instead of spawning a Claude subagent. The executor is **DeepSeek V4.1 Flash, revision 1017**, taken from your **OpenCode Go** subscription, or its free twin if you have no Go. It never falls back to a third-party API provider, so no API tokens are spent while a subscription exists.
 
-- `delegate_task` — `build` (writes code, runs tests, leaves changes uncommitted), `explore` (read-only), `verify` (independent read-only review).
+- `delegate_task` — `build`: writes code, runs tests, leaves changes uncommitted. `background: true` returns a `job_id` at once; collect the report with `get_result`, so several builds can run concurrently.
+- `delegate_readonly` — `explore` (read-only investigation) and `verify` (independent review). Marked read-only for MCP clients, so Claude Code runs several calls from one message **in parallel**.
+- Reports come back in full (up to 40 000 characters, `OCD_MAX_REPORT_CHARS`).
 - Effort: `high` by default (`low` for explore). Claude raises it to `max` for hard problems.
 - `criticality: "critical"` — builds at `max`, then an independent review at `high` in a fresh session by a read-only agent. For security, keys, VPN routing, user data, money, irreversible migrations.
 - `list_models`, `get_run_log` — see what will run, and what an executor actually did.

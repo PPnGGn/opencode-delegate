@@ -7,7 +7,7 @@ import { loadConfig, dataDir as resolveDataDir, opencodeAgentsDir } from "./conf
 import { createCatalog } from "./catalog.mjs";
 import { createLimiter } from "./delegate.mjs";
 import { installAgents } from "./agents.mjs";
-import { TOOLS, callTool } from "./tools.mjs";
+import { TOOLS, callTool, createJobs } from "./tools.mjs";
 
 const SERVER_INFO = { name: "opencode-delegate", version: "0.1.0" };
 const SUPPORTED_PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
@@ -24,6 +24,7 @@ const ctx = {
   cwd: env.OCD_PROJECT_DIR || env.CLAUDE_PROJECT_DIR || process.cwd(),
   catalog,
   limiter: createLimiter(cfg.max_parallel),
+  jobs: createJobs(),
   progressEveryMs: Number(env.OCD_PROGRESS_MS) > 0 ? Number(env.OCD_PROGRESS_MS) : undefined, // для тестов
 };
 
@@ -109,6 +110,7 @@ rl.on("line", (line) => {
 // Закрытый stdin = клиент ушёл (сессия закончилась): останавливаем исполнителей и выходим.
 rl.on("close", async () => {
   for (const ac of inflight.values()) ac.abort();
-  await Promise.race([Promise.allSettled([...pending]), new Promise((r) => setTimeout(r, 7000))]);
+  ctx.jobs.abortAll();
+  await Promise.race([Promise.allSettled([...pending, ctx.jobs.settled()]), new Promise((r) => setTimeout(r, 7000))]);
   process.exit(0);
 });

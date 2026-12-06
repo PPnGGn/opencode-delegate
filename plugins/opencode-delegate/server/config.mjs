@@ -13,9 +13,10 @@ export const DEFAULTS = Object.freeze({
   allow_training_models: false,
   max_minutes: 30,
   max_parallel: 3,
+  max_report_chars: 40000, // отчёт исполнителя возвращается целиком; предохранитель только от гигантских выводов
 });
 
-const NUMBER_KEYS = new Set(["max_minutes", "max_parallel"]);
+const NUMBER_KEYS = new Set(["max_minutes", "max_parallel", "max_report_chars"]);
 const BOOL_KEYS = new Set(["fallback_to_free", "allow_training_models"]);
 
 function parseBool(v, fallback) {

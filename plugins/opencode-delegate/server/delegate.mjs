@@ -6,7 +6,7 @@ import { resolveModel, pickEffort, modelArg, PolicyError, EFFORT_ORDER } from ".
 import { buildArgs, runOpencode, changeSummary, treeFingerprint } from "./runner.mjs";
 
 export const AGENTS = Object.freeze({ build: "claude-worker", explore: "claude-explorer", verify: "claude-reviewer" });
-const MAX_MESSAGE = 3000;
+const MAX_MESSAGE = 40000;
 
 export function createLimiter(max) {
   let active = 0;
@@ -45,7 +45,8 @@ export function buildPrompt(mode, task, files, { retry = false } = {}) {
       "- Read-only investigation. You cannot and must not modify anything.",
       "- Answer concisely with exact file:line references. Quote only the lines that matter.",
       "- Separate facts you verified in the code from guesses.",
-      "- Final report: at most ~60 lines.",
+      "- Do not suggest a commit message; you change nothing.",
+      "- Final report: as long as needed to be complete, but no padding.",
     ].join("\n");
   }
   return [
@@ -58,7 +59,7 @@ export function buildPrompt(mode, task, files, { retry = false } = {}) {
     "- Never read or print secrets (.env files, private keys, certificates, credentials).",
     "- Stay within the scope of the task. Do not refactor unrelated code.",
     "- Run the relevant build and tests and iterate until they pass. If you cannot get them green, say exactly what fails and why.",
-    "- Finish with a short report (at most ~40 lines): files changed, commands run and their results, open problems and risks.",
+    "- Finish with a report: files changed, commands run and their results, open problems and risks. Do not suggest a commit message.",
   ].join("\n");
 }
 
@@ -79,7 +80,7 @@ export function verifyPrompt(task, files) {
     "Final message format (strict):",
     "Line 1: `VERDICT: pass` or `VERDICT: fail`.",
     "Then one defect per line: `path:line — what is wrong — what it breaks`.",
-    "If the verdict is pass, add one line saying what you checked and ran.",
+    "If the verdict is pass, add one line saying what you checked and ran. Do not suggest a commit message.",
   ].join("\n");
 }
 
@@ -148,7 +149,7 @@ async function runWithFallback({ resolved, effortWanted, agent, prompt, retryPro
   return { ...stage, fallbackUsed };
 }
 
-function describeStage(s) {
+function describeStage(s, maxChars) {
   return {
     model: s.cand.ref,
     canonical_id: s.cand.canonical_id,
@@ -169,7 +170,7 @@ function describeStage(s) {
     errors: s.res.errors,
     stderr_tail: s.res.ok ? "" : s.res.stderrTail.slice(-600),
     log_path: s.res.logPath,
-    message: trimMessage(s.res.finalMessage),
+    message: trimMessage(s.res.finalMessage, maxChars),
   };
 }
 
@@ -199,7 +200,7 @@ export async function delegate(input, ctx) {
   const retryPrompt = mode === "verify" ? undefined : buildPrompt(mode, task, input.files, { retry: true });
   const fpBefore = mode === "verify" ? await treeFingerprint(ctx.cwd) : null;
   const main = await runWithFallback({ resolved, effortWanted, agent: AGENTS[mode], prompt, retryPrompt, title, sessionId: input.session_id, worktree, label, ctx });
-  out.main = describeStage(main);
+  out.main = describeStage(main, cfg.max_report_chars);
   if (main.fallbackUsed) notes.push(`Лимит Go исчерпан: задача выполнена на бесплатной ${main.cand.ref} (ревизия ${main.cand.canonical_id}).`);
   if (main.eff.adjusted) notes.push(`Effort ${main.eff.requested} не поддерживается ${main.cand.ref}: использован ${main.eff.effort ?? "по умолчанию модели"}.`);
   if (!main.res.ok) out.attention.push(main.res.timedOut ? `прогон прерван по таймауту (${cfg.max_minutes} мин)` : main.res.aborted ? "прогон отменён" : main.res.limitHit ? "исчерпан лимит, fallback недоступен" : "исполнитель завершился с ошибкой");
@@ -235,7 +236,7 @@ export async function delegate(input, ctx) {
         ctx,
       });
       const fp2 = await treeFingerprint(ctx.cwd);
-      out.verify = { ...describeStage(v), verdict: parseVerdict(v.res.finalMessage) };
+      out.verify = { ...describeStage(v, cfg.max_report_chars), verdict: parseVerdict(v.res.finalMessage) };
       if (fp1 && fp2 && fp1 !== fp2) {
         out.verify.reviewer_modified_files = true;
         out.attention.push("проверяющий изменил рабочее дерево (должен быть read-only): проверьте git status");

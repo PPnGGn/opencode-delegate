@@ -60,7 +60,9 @@ if (scenario === "slow") {
 } else {
   if (agent === "claude-worker") fs.writeFileSync(path.join(process.cwd(), "fake-change.txt"), `written by ${model}\n`);
   if (agent === "claude-reviewer" && process.env.FAKE_REVIEWER_WRITES === "1") fs.writeFileSync(path.join(process.cwd(), "reviewer-was-here.txt"), "x\n");
+  if (process.env.FAKE_DELAY_MS) await new Promise((r) => setTimeout(r, Number(process.env.FAKE_DELAY_MS)));
   let text = `done by ${agent} on ${model}`;
+  if (process.env.FAKE_BIG) text += `\n${Array.from({ length: Number(process.env.FAKE_BIG) }, (_, i) => `line ${i}`).join("\n")}\nEND-OF-REPORT`;
   if (agent === "claude-reviewer") text = process.env.FAKE_VERDICT === "fail" ? "VERDICT: fail\nsrc/a.go:10 — empty input not handled — panic" : "VERDICT: pass\nran go test, all green";
   emit("text", { type: "text", id: "p2", text });
   emit("step_finish", { type: "step-finish", id: "p3", reason: "stop", cost: 0, tokens: { input: 100, output: 20, reasoning: 5, cache: { read: 50, write: 0 } } }, {});

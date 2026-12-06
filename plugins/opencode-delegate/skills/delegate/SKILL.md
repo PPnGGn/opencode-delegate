@@ -20,13 +20,19 @@ Keep it yourself when it needs this conversation's context, a design decision, i
 | Normal implementation, tests, refactor | `mode: build` (effort defaults to high) |
 | Hard bug, race, concurrency, protocol or parser work, or a high attempt already failed | `mode: build, effort: max` |
 | A mistake would be expensive: security, crypto, keys and tokens, VPN routing, kill switch, DNS or traffic leaks, user data and privacy, money, auth, irreversible migrations | `mode: build, criticality: critical` (builds at max, then an independent high-effort review in a fresh session) |
-| Understand code, find usages, trace a flow | `mode: explore` (read-only, effort low) |
-| Second opinion on changes that already exist (yours or someone else's) | `mode: verify` |
-| Normal task but you want a cheap safety net | `mode: build, verify: true` |
+| Understand code, find usages, trace a flow, survey several areas | `delegate_readonly` (mode explore, effort low) |
+| Second opinion on changes that already exist (yours or someone else's) | `delegate_readonly` with `mode: verify` |
+| Normal task but you want a cheap safety net | `delegate_task`, `verify: true` |
 
 Max is not "better by default": it burns the Go allowance faster, is slower, and long reasoning can loop. Use it when the problem earns it.
 
-Always pass `cwd` (absolute project root). Run independent tasks in parallel (several calls in one message); they touch the same working tree, so give them disjoint files.
+Always pass `cwd` (absolute project root).
+
+## Running several tasks at once
+
+- **Read-only work** (survey several repos, platforms or modules): send all `delegate_readonly` calls in ONE message. Claude Code runs them in parallel (the plugin's own limit is `max_parallel`, the rest queue). Calls to `delegate_task` are executed one after another by Claude Code, so do not use it for fan-out.
+- **Parallel builds**: call `delegate_task` with `background: true` once per task (each returns a `job_id` immediately), then collect the reports with `get_result(job_id, wait_seconds)`, several in one message. Builds share one working tree, so give them disjoint files. If they could collide, run them with `worktree` or sequentially.
+- A background job is lost if the Claude Code session ends; do not start one you cannot wait for.
 
 ## Write a self-contained brief (English)
 

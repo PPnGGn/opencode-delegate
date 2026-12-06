@@ -281,9 +281,10 @@ test("parseVerdict, trimMessage, buildPrompt, buildArgs, childEnv", () => {
   assert.equal(parseVerdict("VERDICT: pass\nok"), "pass");
   assert.equal(parseVerdict("**VERDICT: FAIL**\nx"), "fail");
   assert.equal(parseVerdict("no verdict"), null);
-  const t = trimMessage("a".repeat(5000));
+  const t = trimMessage("a".repeat(5000), 3000);
   assert.equal(t.truncated, true);
   assert.ok(t.text.length < 3200);
+  assert.equal(trimMessage("a".repeat(5000)).truncated, false); // по умолчанию отчёт возвращается целиком
   assert.match(buildPrompt("build", "do it", ["src/a.go"]), /Never commit/);
   assert.match(buildPrompt("build", "do it", ["src/a.go"]), /- src\/a\.go/);
   assert.match(buildPrompt("explore", "find", []), /Read-only/);

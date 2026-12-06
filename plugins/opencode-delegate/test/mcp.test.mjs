@@ -79,7 +79,9 @@ test("initialize, tools/list, ping, неизвестный метод", async ()
     assert.ok(init.result.capabilities.tools);
     s.notify("notifications/initialized");
     const list = await s.rpc("tools/list", {});
-    assert.deepEqual(list.result.tools.map((t) => t.name).sort(), ["delegate_task", "get_run_log", "list_models"]);
+    assert.deepEqual(list.result.tools.map((t) => t.name).sort(), ["delegate_readonly", "delegate_task", "get_result", "get_run_log", "list_models"]);
+    const ro = Object.fromEntries(list.result.tools.map((t) => [t.name, t.annotations?.readOnlyHint]));
+    assert.deepEqual(ro, { delegate_task: false, delegate_readonly: true, get_result: true, list_models: true, get_run_log: true });
     const dt = list.result.tools.find((t) => t.name === "delegate_task");
     assert.deepEqual(dt.inputSchema.required, ["task"]);
     assert.ok(dt.inputSchema.properties.criticality && dt.inputSchema.properties.effort && dt.inputSchema.properties.cwd);
