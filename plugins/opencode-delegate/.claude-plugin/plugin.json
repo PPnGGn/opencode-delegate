@@ -68,9 +68,9 @@
       "type": "number",
       "title": "Parallel runs",
       "description": "How many executors may run at the same time; the rest wait in a queue.",
-      "default": 3,
+      "default": 10,
       "min": 1,
-      "max": 8
+      "max": 16
     }
   },
   "mcpServers": {

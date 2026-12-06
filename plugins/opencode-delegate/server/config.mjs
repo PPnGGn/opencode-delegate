@@ -12,7 +12,7 @@ export const DEFAULTS = Object.freeze({
   fallback_to_free: true,
   allow_training_models: false,
   max_minutes: 30,
-  max_parallel: 3,
+  max_parallel: 10,
   max_report_chars: 40000, // отчёт исполнителя возвращается целиком; предохранитель только от гигантских выводов
 });
 

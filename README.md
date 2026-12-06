@@ -55,7 +55,7 @@ Settings are kept. The plugin sets no `version`, so every new commit counts as a
 | `verify_model` | empty | reviewer model (empty = same) |
 | `fallback_to_free` | `true` | retry on the free twin at the Go limit |
 | `allow_training_models` | `false` | allow models that train on requests |
-| `max_minutes` / `max_parallel` | `30` / `3` | per-run limit / concurrent runs |
+| `max_minutes` / `max_parallel` | `30` / `10` | per-run limit / concurrent runs |
 
 Other MCP clients (Antigravity, Codex, …) run `node plugins/opencode-delegate/server/index.mjs` with the same settings as env vars `OCD_MODEL`, `OCD_BUILD_EFFORT`, `OCD_EXPLORE_EFFORT`, `OCD_VERIFY_EFFORT`, `OCD_CRITICAL_BUILD_EFFORT`, `OCD_VERIFY_MODEL`, `OCD_FALLBACK_TO_FREE`, `OCD_ALLOW_TRAINING_MODELS`, `OCD_MAX_MINUTES`, `OCD_MAX_PARALLEL`. Optional: `OCD_FREE_NO_TRAIN` (comma-separated free model ids you trust), `OCD_DATA_DIR`.
 
