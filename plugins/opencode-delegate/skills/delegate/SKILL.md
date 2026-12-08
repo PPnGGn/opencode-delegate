@@ -1,6 +1,7 @@
 ---
 name: delegate
-description: Hand routine implementation, test writing, refactoring, repository investigation, or an independent review of finished changes to a cheaper OpenCode executor (DeepSeek V4.1 Flash via the Go subscription) with the delegate_task tool, instead of spawning a Claude subagent. Use proactively, without being asked, whenever the work is an investigation across several files, platforms, modules or repositories ("how is X built", "what is this project", "where is Y used", "survey", "overview"), a review of a finished diff, or bounded implementation with a clear definition of done. Also when the user says "delegate", "hand it to opencode", "use deepseek".
+description: Hand implementation, test writing, refactoring, repository investigation, or an independent review of finished changes to a cheaper OpenCode executor (DeepSeek V4.1 Flash via the Go subscription). Runs only when the user types the slash command.
+disable-model-invocation: true
 ---
 
 # Delegating to OpenCode

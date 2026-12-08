@@ -92,6 +92,21 @@ test("initialize, tools/list, ping, неизвестный метод", async ()
   }
 });
 
+test("делегирование только по слэш-команде пользователя", async () => {
+  const s = startServer();
+  try {
+    const init = await s.rpc("initialize", { protocolVersion: "2025-06-18" });
+    assert.match(init.result.instructions, /ONLY after the user has invoked \/opencode-delegate:delegate/);
+    assert.doesNotMatch(init.result.instructions, /DEFAULT ROUTE/);
+    const skill = fs.readFileSync(path.join(here, "..", "skills", "delegate", "SKILL.md"), "utf8");
+    const frontmatter = skill.split("---")[1];
+    assert.match(frontmatter, /^disable-model-invocation: true$/m);
+    assert.doesNotMatch(frontmatter, /proactively|without being asked/i);
+  } finally {
+    await s.stop();
+  }
+});
+
 test("агенты OpenCode устанавливаются при старте", async () => {
   const s = startServer();
   try {

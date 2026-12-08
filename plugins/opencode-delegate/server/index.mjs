@@ -57,11 +57,9 @@ async function handle(msg) {
         serverInfo: SERVER_INFO,
         instructions:
           "Executor for bounded work on OpenCode (DeepSeek V4.1 Flash 1017 via the Go subscription or its free twin); it does not use your Claude quota. " +
-          "DEFAULT ROUTE: do not survey code yourself with Bash/Read/Grep when the question spans several areas, platforms, modules or repositories (\"how is X built\", \"what is this project\", \"where is Y used\", \"review this diff\") " +
-          "or when the task is a bounded build with a clear definition of done. Call delegate_readonly for investigation and review (send all such calls in ONE message: they run in parallel), " +
-          "delegate_task for implementation (background:true + get_result for several builds at once). Pass cwd and write the brief in English. " +
-          "Do the work yourself only for a single small lookup, for design decisions, or when the user's request needs this conversation's context. " +
-          "See the delegate skill for effort and criticality.",
+          "Use these tools ONLY after the user has invoked /opencode-delegate:delegate. Never call them on your own initiative: otherwise do the work yourself. " +
+          "Once invoked, call delegate_readonly for investigation and review (send all such calls in ONE message: they run in parallel), " +
+          "delegate_task for implementation (background:true + get_result for several builds at once). Pass cwd and write the brief in English.",
       },
     });
   }
